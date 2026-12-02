@@ -213,7 +213,10 @@ UI上で入力・保存された値も変数として利用可能です。
 | `isSendAtSameAsNC` | `boolean` | 現在のStageのSendAtとNCが同一日かどうか |
 | `slaOrg` | `string` | 元のSLAの生の値（例: `1d 2h 3m 4s`, `Expired`, 空文字） |
 | `SLA` | `string` | フォーマット済みのSLA（`MM/DD HH:MM` 形式、`Expired`、または `Met`） |
-| `isNearHoliday` | `boolean` | **現在StageのsendAt（またはNC）** が、`settings.Holidays` で定義された大型連休の **10日前以内** であれば `true` |
+| `isNearHoliday` | `boolean` | **現在StageのsendAt（またはNC）** が、`settings.Holidays` で定義された大型連休の通知期間（**連休開始月の1日** と **開始日の20日前** の早い方〜開始日）内であれば `true` |
+| `holidayStart` | `string` | 通知対象の連休の開始日（例: `2026 年 12 月 30 日 (水)`）。`isNearHoliday` が `true` のときのみ設定 |
+| `holidayEnd` | `string` | 通知対象の連休の終了日（例: `2027 年 1 月 4 日 (月)`） |
+| `holidayResume` | `string` | 連休終了日の翌日（例: `2027 年 1 月 5 日 (火)`） |
 | `isNearHolidayCluster(days, minDays)` | `function` | 日数と最小クラスターサイズを指定して同様の判定を行う関数版 |
 
  ※ クラスのメソッドや Getter にアクセスしたい場合は、`this` 変数（例: `{%= this.activeStage.name %}`）を使用してください。

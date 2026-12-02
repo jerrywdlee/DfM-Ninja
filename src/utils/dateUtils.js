@@ -65,6 +65,7 @@ export function formatJapaneseDate(date) {
  * - _S: 02/26
  * - _L: Feb-26
  * - _XL: 2 月 26 日 (木)
+ * - _YXL: 2026 年 2 月 26 日 (木)
  */
 export function formatDynamicDate(date, suffix) {
     if (!date || isNaN(date.getTime())) return '';
@@ -85,6 +86,8 @@ export function formatDynamicDate(date, suffix) {
             return `${monthsEng[month - 1]}-${pad(day)}`;
         case '_XL':
             return `${month} 月 ${day} 日 (${dowJP})`;
+        case '_YXL':
+            return `${date.getFullYear()} 年 ${month} 月 ${day} 日 (${dowJP})`;
         default:
             return `${date.getFullYear()}-${pad(month)}-${pad(day)}`;
     }
@@ -189,27 +192,31 @@ export function isCustomHoliday(date, holidays = [], baseDate = new Date()) {
 }
 
 /**
- * Detects if `date` is within `warningDaysBefore` calendar days before the
- * start of a "major holiday cluster" defined in the Holidays list.
+ * Finds the "major holiday cluster" whose notice window contains `date`.
  *
  * A cluster = a group of consecutive days all in the Holidays list.
  * Runs on the Holidays list only (no weekend auto-expansion).
  * Operationally: include all relevant weekends explicitly in settings.Holidays.
  *
+ * Notice window starts at the earlier of:
+ *   - the 1st day of the month the cluster starts in
+ *   - `warningDaysBefore` calendar days before the cluster start
+ * and ends on the cluster start day.
+ *
  * @param {Date|string} date - The date to check.
  * @param {string[]} holidays - Array from settings.Holidays.
  * @param {object} [options]
- * @param {number} [options.warningDaysBefore=10] - Calendar days before cluster start to warn.
+ * @param {number} [options.warningDaysBefore=20] - Calendar days before cluster start to warn.
  * @param {number} [options.minClusterDays=3] - Min consecutive days to qualify as major.
  * @param {Date} [options.baseDate=new Date()] - Reference for +N relative dates.
- * @returns {boolean}
+ * @returns {{start: Date, end: Date}|null}
  */
-export function isNearMajorHolidayCluster(date, holidays = [], {
-    warningDaysBefore = 10,
+export function findNearMajorHolidayCluster(date, holidays = [], {
+    warningDaysBefore = 20,
     minClusterDays = 3,
     baseDate = new Date()
 } = {}) {
-    if (!holidays || holidays.length === 0) return false;
+    if (!holidays || holidays.length === 0) return null;
 
     const checkDate = new Date(date);
     checkDate.setHours(0, 0, 0, 0);
@@ -221,7 +228,7 @@ export function isNearMajorHolidayCluster(date, holidays = [], {
         .map(d => { d.setHours(0, 0, 0, 0); return d; })
         .sort((a, b) => a - b);
 
-    if (parsed.length === 0) return false;
+    if (parsed.length === 0) return null;
 
     // Group into consecutive clusters
     const clusters = [];
@@ -245,17 +252,26 @@ export function isNearMajorHolidayCluster(date, holidays = [], {
     }
     clusters.push({ start: clusterStart, end: clusterEnd });
 
-    // Check if checkDate is within warningDaysBefore of any major cluster
     for (const { start, end } of clusters) {
         const clusterDays = Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1;
         if (clusterDays < minClusterDays) continue;
 
-        // How many calendar days before the cluster start is checkDate?
-        const daysUntilCluster = Math.round((start - checkDate) / (1000 * 60 * 60 * 24));
-        if (daysUntilCluster >= 0 && daysUntilCluster <= warningDaysBefore) {
-            return true;
+        const monthStart = new Date(start.getFullYear(), start.getMonth(), 1);
+        const daysBefore = new Date(start.getFullYear(), start.getMonth(), start.getDate() - warningDaysBefore);
+        const windowStart = monthStart < daysBefore ? monthStart : daysBefore;
+
+        if (checkDate >= windowStart && checkDate <= start) {
+            return { start, end };
         }
     }
 
-    return false;
+    return null;
+}
+
+/**
+ * Returns true if `date` is within the notice window of a major holiday cluster.
+ * See findNearMajorHolidayCluster for options.
+ */
+export function isNearMajorHolidayCluster(date, holidays = [], options = {}) {
+    return !!findNearMajorHolidayCluster(date, holidays, options);
 }

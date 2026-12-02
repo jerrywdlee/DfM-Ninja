@@ -1,4 +1,4 @@
-import { calculateNcDate, formatDynamicDate, formatDateIsoLocal, isSameDate, isNearMajorHolidayCluster } from '../utils/dateUtils';
+import { calculateNcDate, formatDynamicDate, formatDateIsoLocal, isSameDate, isNearMajorHolidayCluster, findNearMajorHolidayCluster } from '../utils/dateUtils';
 
 class DfmCase {
     constructor(data = {}, settings = null) {
@@ -162,7 +162,15 @@ class DfmCase {
                 const holidayRefDate = stage?.sendAt
                     ? new Date(stage.sendAt)
                     : stage?.nc ? new Date(stage.nc) : new Date();
-                context.isNearHoliday = isNearMajorHolidayCluster(holidayRefDate, holidays);
+                const nearCluster = findNearMajorHolidayCluster(holidayRefDate, holidays);
+                context.isNearHoliday = !!nearCluster;
+                if (nearCluster) {
+                    const resume = new Date(nearCluster.end);
+                    resume.setDate(resume.getDate() + 1);
+                    context.holidayStart = formatDynamicDate(nearCluster.start, '_YXL');
+                    context.holidayEnd = formatDynamicDate(nearCluster.end, '_YXL');
+                    context.holidayResume = formatDynamicDate(resume, '_YXL');
+                }
                 context.isNearHolidayCluster = (days, minDays) =>
                     isNearMajorHolidayCluster(holidayRefDate, holidays, { warningDaysBefore: days, minClusterDays: minDays });
 
