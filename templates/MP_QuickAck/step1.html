@@ -14,7 +14,7 @@
                 <div class="flex items-center justify-between h-6 mb-3 px-1">
                     <h4 class="text-[12px] font-black text-emerald-800 tracking-widest opacity-80">Prompt</h4>
                     <!-- 特急スイッチ（name を付けない: handleSaveStep が未チェックの checkbox を無視し OFF が保存されないため） -->
-                    <label class="flex items-center gap-2 cursor-pointer select-none" title="特急 ON で確認メールの[調査方針]文面を切り替えます">
+                    <label class="flex items-center gap-2 cursor-pointer select-none" title="特急 ON で確認メールの[調査方針]と[次回ご連絡日程]の文面を切り替えます">
                         <span class="text-[12px] font-black text-emerald-800 tracking-widest opacity-80">特急</span>
                         <input type="checkbox" data-field="isExpress" class="sr-only peer">
                         <div
@@ -109,7 +109,7 @@
                     $prompt.val(currentPromptText);
                 });
 
-                // 特急スイッチ: Step2 の[調査方針]文面を切り替える
+                // 特急スイッチ: Step2 の文面を切り替える
                 $isExpress.off('change').on('change', function () {
                     const caseData = window.currentCase;
                     if (!caseData || !caseData.activeStep) return;
@@ -121,7 +121,7 @@
                     if (step2 && step2.emailBody) {
                         window.showToast(`${label}: 確認メールは保存済みのため、確認メールの 🔄 → ⚡️ で反映してください`, 'warning');
                     } else {
-                        window.showToast(`${label}: 確認メールの[調査方針]に反映されます`, 'info');
+                        window.showToast(`${label}: 確認メールの[調査方針]と[次回ご連絡日程]に反映されます`, 'info');
                     }
                 });
 
