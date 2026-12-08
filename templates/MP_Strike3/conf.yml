@@ -1,6 +1,7 @@
 id: MP_Strike3
 name: Strike3 / Close
-version: 0.1.17
+adjDays: 1
+version: 0.1.18
 description: ""
 steps:
     - name: ケースノート

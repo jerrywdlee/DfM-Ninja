@@ -1,6 +1,7 @@
 id: MP_Strike2
 name: Strike2
-version: 0.1.13
+adjDays: 2
+version: 0.1.14
 description: ""
 steps:
     - name: 確認メール
